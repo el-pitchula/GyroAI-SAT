@@ -1,79 +1,321 @@
-<h1 align="center">GyroAI-SAT 🛰️<p></h1>
 
-<div align="center">
-  <strong>Detecção de Gimbal Lock em Satélites com IA:<p>Uma abordagem baseada em TLE e Quaternions para previsão de anomalias de atitude<p></strong><br> 
-</div>
+<h1 align="center">GyroAI-SAT</h1>
 
-## 🔭 Overview
+<p align="center">
+  <strong>Intelligent Attitude Analysis & Gimbal Lock Prediction</strong>
+  <br>
+  <em>Exploring AI-driven approaches to satellite attitude analysis and singularity prediction.</em>
+</p>
 
-GyroAI-SAT é um projeto de inteligência artificial voltado para a detecção antecipada de Gimbal Lock em satélites. Utilizando dados orbitais reais (TLE), o sistema gera automaticamente representações de orientação (quaternions e ângulos de Euler) e classifica o estado de risco via rede neural LSTM.
+<p align="center">
+  <img src="https://img.shields.io/badge/DOMAIN-AEROSPACE-3E1317?style=flat-square">
+  <img src="https://img.shields.io/badge/AI-MACHINE%20LEARNING-FC302F?style=flat-square">
+  <img src="https://img.shields.io/badge/STATUS-RESEARCH%20PROTOTYPE-EFD3C7?style=flat-square">
+</p>
 
-> Objetivo: Antecipar falhas críticas de orientação em tempo real, melhorando a estabilidade e controle de satélites.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3E1317?style=flat-square&logo=python&logoColor=FEF3EE">
+  <img src="https://img.shields.io/badge/Jupyter-3E1317?style=flat-square&logo=jupyter&logoColor=FEF3EE">
+  <img src="https://img.shields.io/badge/MATLAB-3E1317?style=flat-square&logo=mathworks&logoColor=FEF3EE">
+  <img src="https://img.shields.io/badge/License-MIT-FC302F?style=flat-square">
+</p>
 
-## Technologies
+---
 
-- Python (.py)
-- Jupyter (.ipynb)
-- MATLAB (.m)
+## 01. Overview
 
-[![Tec](https://skillicons.dev/icons?i=py,sklearn,tensorflow,matlab)](https://skillicons.dev)
+**GyroAI-SAT** is an experimental aerospace engineering and artificial intelligence project investigating the application of machine learning to satellite attitude analysis, with particular emphasis on Gimbal Lock detection and prediction.
 
-## Dados: os arquivos Excel(.xlsx) contém os seguintes dados por amostra temporal:
+The project explores the relationship between orbital information, attitude representations, quaternion mathematics and recurrent neural networks to investigate how temporal patterns can help identify potentially critical orientation conditions.
 
-| Coluna   | Significado                                                    |
-| -------- | -------------------------------------------------------------- |
-| `tempo`  | Instante da amostra                                            |
-| `q0..q3` | Componentes do quaternion                                      |
-| `roll`   | Ângulo em torno do eixo X                                      |
-| `pitch`  | Ângulo em torno do eixo Y (**principal causa do Gimbal Lock**) |
-| `yaw`    | Ângulo em torno do eixo Z                                      |
-| `status` | Rótulo (ok, alerta, gimbal\_lock) gerado automaticamente       |
+Rather than relying exclusively on Euler angles, GyroAI-SAT explores quaternion-based representations as a foundation for more robust attitude analysis.
 
-## Pipeline:
+### Research objectives
 
-- Carrega os dados de orientação (quaternions e ângulos de Euler);
-- Pré-processa esses dados (normaliza, cria janelas temporais);
-- Usa os dados para treinar uma IA (LSTM);
-- Retorna previsões de risco de Gimbal Lock (ok, alerta, gimbal_lock).
+- Investigate Gimbal Lock conditions in satellite attitude representations.
+- Explore quaternion-based orientation modeling.
+- Develop machine learning approaches for temporal anomaly classification.
+- Evaluate LSTM architectures for sequential attitude data.
+- Establish a foundation for future sensor-fusion and autonomous attitude-control research.
 
-Ou seja, você entrega dados TLE → ele gera o risco em tempo real.
+---
 
-## Instalação
-Para rodar o projeto localmente:
+## 02. Mathematical Foundations
+
+The project is built around three important concepts:
+
+### Quaternion representation
+
+A quaternion represents three-dimensional orientation using four components:
+
+\[
+q = q_0 + q_1i + q_2j + q_3k
+\]
+
+Where:
+
+- \(q_0\): scalar component.
+- \(q_1,q_2,q_3\): vector components.
+
+For a normalized quaternion:
+
+\[
+\|q\| = \sqrt{q_0^2+q_1^2+q_2^2+q_3^2}=1
+\]
+
+Quaternions avoid the Euler-angle representation singularity associated with Gimbal Lock.
+
+### Euler angles
+
+Orientation can also be represented through three rotational angles:
+
+- Roll (\(\phi\))
+- Pitch (\(\theta\))
+- Yaw (\(\psi\))
+
+For the ZYX rotation convention, the singularity occurs when:
+
+\[
+\cos(\theta)=0
+\]
+
+Or equivalently:
+
+\[
+\theta = \pm 90^\circ
+\]
+
+Near this condition, the Euler representation loses one independent rotational degree of freedom.
+
+### Temporal prediction
+
+The project investigates the use of Long Short-Term Memory networks to identify temporal patterns in attitude-related data.
+
+An LSTM processes sequences of observations:
+
+\[
+X_t = [x_{t-n+1},\ldots,x_t]
+\]
+
+Where each observation may contain quaternion components and derived orientation variables.
+
+The objective is to investigate the classification of orientation states over time.
+
+---
+
+## 03. Conceptual Architecture
+
+```mermaid
+flowchart TD
+    A["Orbital Data / TLE"] --> B["Orbital Propagation"]
+    B --> C["Attitude Scenario Modeling"]
+    C --> D["Quaternion Representation"]
+    D --> E["Euler Angle Analysis"]
+    D --> F["Data Preprocessing"]
+    E --> F
+    F --> G["Temporal Windowing"]
+    G --> H["LSTM Model"]
+    H --> I["Risk Classification"]
+    I --> J["Analysis & Visualization"]
+
+    style A fill:#3E1317,color:#FEF3EE
+    style H fill:#FC302F,color:#FFFFFF
+    style I fill:#3E1317,color:#FEF3EE
+    style J fill:#EFD3C7,color:#3E1317
+```
+
+*Conceptual representation of the research pipeline. The implementation and data-generation stages are subject to ongoing development.*
+
+---
+
+## 04. Data Structure
+
+The experimental datasets use temporal observations with the following variables:
+
+| Variable | Description |
+|:---|:---|
+| `tempo` | Temporal sample |
+| `q0` – `q3` | Quaternion components |
+| `roll` | Rotation around X |
+| `pitch` | Rotation around Y |
+| `yaw` | Rotation around Z |
+| `status` | Experimental classification label |
+
+### Classification states
+
+| State | Meaning |
+|:---|:---|
+| `ok` | Normal orientation condition |
+| `alerta` | Potentially critical orientation condition |
+| `gimbal_lock` | Identified singularity condition |
+
+The labels are associated with the project's experimental classification methodology and should not be interpreted as independently verified spacecraft fault states.
+
+---
+
+## 05. Technologies
+
+<p align="center">
+  <img src="https://skillicons.dev/icons?i=python,matlab,tensorflow,sklearn,jupyter&theme=dark" />
+</p>
+
+| Technology | Application |
+|:---|:---|
+| Python | Data processing and modeling |
+| Jupyter Notebook | Mathematical experimentation |
+| MATLAB | Planned numerical modeling and simulation |
+| TensorFlow / Scikit-learn | Machine learning experimentation |
+
+---
+
+## 06. Getting Started
+
+### Requirements
+
+- Python 3.10 or later (compatibility to be verified).
+- pip.
+- Git.
+- Jupyter Notebook or JupyterLab.
+
+### Installation
+
+Clone the repository:
+
 ```bash
-git clone git clone https://github.com/el-pitchula/GyroAI-SAT.git
+git clone https://github.com/el-pitchula/GyroAI-SAT.git
+
 cd GyroAI-SAT
+```
+
+Create a virtual environment:
+
+```bash
+python -m venv .venv
+```
+
+Activate it:
+
+**Windows**
+```bash
+.venv\Scripts\activate
+```
+
+**Linux / macOS**
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
 ```
 
-## Como Usar (atualizar)
+### Running the notebooks
 
-Pré-processar os dados:
+Start JupyterLab:
 
-    python src/preprocessing.py
+```bash
+jupyter lab
+```
 
-Treinar o modelo de IA:
+Open the notebooks directory and select the experiment you want to explore.
 
-    python src/model.py
+> Note: The repository is currently organized around notebooks. A simplified command-line interface for preprocessing, training and simulation is planned.
 
-Rodar a simulação:
+---
 
-    python src/simulation.py
+## 07. Research Notebooks
 
-## 📘 Estudo Completo
-Para os interessados em entender a fundo o funcionamento do sistema, incluindo toda a base matemática por trás das decisões de modelagem, o notebook [`modelagem.ipynb`](https://colab.research.google.com/drive/14xkAJb2e-92LwjhuEXTaQgWPzdYtDk8e#scrollTo=Sch4abQETB08) apresenta um estudo completo:
+The notebooks contain the mathematical and experimental foundations of GyroAI-SAT.
 
-- Derivações matemáticas e físicas
-- Cálculo de funções de transferência
-- Conversões entre TLE, quaternions e ângulos de Euler
-- Justificativas técnicas para o uso de redes LSTM
+| Notebook | Description |
+|:---|:---|
+| `modelagem.ipynb` | Mathematical modeling, physical foundations and system analysis |
+| `GimbalLock_IA_Classifier.ipynb` | Experimental classification of Gimbal Lock conditions |
+| `tests.ipynb` | Experimental testing and validation |
 
-## 📜 Licença
+### Mathematical study
 
-Este projeto está sob a licença MIT.
+[Open the complete modeling notebook in Google Colab](https://colab.research.google.com/drive/14xkAJb2e-92LwjhuEXTaQgWPzdYtDk8e)
 
-⚠️ Este projeto encontra-se em processo de proteção de propriedade intelectual. Nenhuma parte dele pode ser reproduzida, distribuída ou modificada sem autorização prévia da autora. Direitos reservados. © 2025.
+Topics include:
 
-------------
-1- atualizar o uso e treino da IA (compactar/simplificar o codigo)
-2- adicionar arquivos MATLAB
+- Mathematical and physical derivations.
+- Transfer function analysis.
+- Quaternion and Euler-angle transformations.
+- LSTM architecture considerations.
+
+---
+
+## 08. Experimental Results
+
+Quantitative evaluation is an important part of the research.
+
+This section will be expanded with verified experimental results, including:
+
+- Classification performance.
+- Confusion matrix.
+- Precision, recall and F1-score.
+- Training and validation loss.
+- Temporal prediction behavior.
+- Comparison between orientation representations.
+
+No performance figures are reported here until the experiments and evaluation methodology have been consolidated.
+
+---
+
+## 09. Development Roadmap
+
+- [x] Initial mathematical investigation.
+- [x] Quaternion and Euler-angle modeling studies.
+- [x] Initial LSTM classification experiments.
+- [ ] Consolidate preprocessing and training workflows.
+- [ ] Simplify model execution and configuration.
+- [ ] Integrate MATLAB implementations.
+- [ ] Establish reproducible evaluation metrics.
+- [ ] Develop attitude simulation and visualization tools.
+- [ ] Investigate IMU-based sensor fusion.
+- [ ] Explore real-time attitude monitoring.
+
+---
+
+## 10. Future Directions
+
+GyroAI-SAT is intended to evolve beyond an isolated classification experiment.
+
+Potential research directions include:
+
+- Inertial Measurement Unit (IMU) integration.
+- Camera-assisted attitude estimation.
+- Quaternion-based sensor fusion.
+- Autonomous attitude monitoring.
+- Application to robotic and aerospace control systems.
+
+These directions represent future research opportunities, not necessarily existing features.
+
+---
+
+## References & Documentation
+
+- [Quaternion mathematics](https://en.wikipedia.org/wiki/Quaternion)
+- [Gimbal Lock](https://en.wikipedia.org/wiki/Gimbal_lock)
+- [Two-Line Element Sets](https://en.wikipedia.org/wiki/Two-line_element_set)
+- [TensorFlow Documentation](https://www.tensorflow.org/)
+- [MATLAB Documentation](https://www.mathworks.com/help/matlab/)
+
+---
+
+## License
+
+This repository currently includes an MIT License. See [LICENSE](LICENSE) for details.
+
+---
+
+<p align="center">
+  <strong>GyroAI-SAT</strong>
+  <br>
+  <em>Bridging orbital mechanics, attitude representation and intelligent systems.</em>
+  <br><br>
+  <sub>Developed by <a href="https://github.com/el-pitchula">Jaysa Gabrielly</a></sub>
+</p>
